@@ -37,4 +37,9 @@ export interface GameState {
   winnerTeam?: TeamId;
   lastMessage: string;
   updatedAt: number;
+  // Add inside your GameState type (optional fields keep old rooms working)
+  hostId?: string;                  // Client ID of the player who created the room
+  status?: 'lobby' | 'playing' | 'ended';
+  endedReason?: string;             // e.g. "Host ended the game."
+  kickedIds?: string[];             // Client IDs blocked from rejoining this room
 }

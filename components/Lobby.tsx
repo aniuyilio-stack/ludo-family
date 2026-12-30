@@ -88,6 +88,26 @@ useEffect(() => {
 
   const shareUrl =
     typeof window !== 'undefined' ? `${window.location.origin}/room/${roomCode}` : `/room/${roomCode}`;
+const [copied, setCopied] = useState(false);
+
+async function handleCopyLink() {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+    } else {
+      throw new Error('Clipboard API unavailable');
+    }
+  } catch {
+    const input = document.createElement('input');
+    input.value = shareUrl;
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand('copy');
+    document.body.removeChild(input);
+  }
+  setCopied(true);
+  setTimeout(() => setCopied(false), 2000);
+}
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
@@ -144,10 +164,14 @@ useEffect(() => {
             />
             <button
               type="button"
-              onClick={() => navigator.clipboard?.writeText(shareUrl)}
-              className="rounded-lg bg-slate-800 px-3 py-2 text-sm font-bold text-white dark:bg-slate-700"
+              onClick={handleCopyLink}
+              className={`rounded-lg px-3 py-2 text-sm font-bold text-white transition ${
+                copied
+                  ? 'bg-emerald-600'
+                  : 'bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600'
+              }`}
             >
-              Copy Link
+              {copied ? 'Copied!' : 'Copy Link'}
             </button>
           </div>
           <p className="truncate text-xs text-slate-500">{shareUrl}</p>
